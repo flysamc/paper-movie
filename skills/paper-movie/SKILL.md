@@ -63,6 +63,8 @@ Details, pictures, formulas and decision cards: `references/recording.md`. In sh
 | result | The plot or table itself | panel |
 
 Write for someone who knows the science but did not write the code:
+- **First step:** the idea, not the data. Show what we look for with a few real samples a reader can count, in everyday words. All the
+  data, the special terms and the known answer come in later steps. One new thing per step.
 - **First picture:** shows the data as a reader thinks of them. If bars differ only because of how things were measured (number of
   files, peaks or repeats), show that reason itself, and say that it is not an amount.
 - **Title:** what happens, in a few words. **say:** one to three plain sentences, no code names, each technical term explained once.
