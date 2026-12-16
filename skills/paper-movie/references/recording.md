@@ -43,7 +43,8 @@ seen=[], ask=[], checks=[], warn="")`
 - `checks`: `(condition, "what should be true")`
 - `views`: buttons under the plot: `dict(name="D6", keep=[True, False, ...], note="what this view shows")`, one value per label
   (bars, ranges, shift, dots), row (heat) or series (lines). With more than 16 rows the page opens on the first view.
-- `table`: a DataFrame or `(columns, rows)`; the first 400 rows are shown.
+- `table`: a DataFrame or `(columns, rows)`; the first 400 rows are shown. Without one, the page lists the numbers of the picture by itself;
+  give your own when a reader needs more than that, for example single samples behind a median.
 
 ## Pictures
 

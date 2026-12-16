@@ -37,6 +37,13 @@ def test_pictures():
     assert refused(sv.bars, range(7000), range(7000))
 
 
+def test_every_picture_has_numbers():
+    P = [sv.bars(["a"], [1], totals=[2]), sv.shift(["a"], [1], [2]), sv.ranges(["a"], {"g": ([1], [0], [2])}), sv.heat(["r"], ["c"], [[1]]), sv.dots([1], [2], ["a"]),
+         sv.lines([("s", "g", [1, 2], [3, 4])]), sv.hist([1, 2, 3], observed=2), sv.panel([dict(kind="dots", x=[0.1], y=[2], group="g")], xticks={0: "Control", 1: "Treated"})]
+    assert all(sv.picture_table(p)["rows"] for p in P)
+    assert "Control" in sv.picture_table(P[-1])["rows"][0]
+
+
 def test_example():
     ex = ROOT / "example"
     before = (ex / "expected_numbers.csv").read_text()

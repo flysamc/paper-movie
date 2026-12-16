@@ -247,6 +247,65 @@ def _table(t, title, note):
     return dict(title=title, note=note, cols=cols, rows=rows[:400], more=max(0, len(rows) - 400))
 
 
+def picture_table(p):
+    """The numbers behind a picture, for steps that were recorded without a table of their own."""
+    k, note = p["kind"], ""
+    grp = p.get("groups")
+    if k == "bars":
+        cols = ["", *(["group"] if grp else []), p.get("unit") or "value", *(["before"] if p.get("totals") else [])]
+        rows = [[a, *([grp[i]] if grp else []), p["values"][i], *([p["totals"][i]] if p.get("totals") else [])] for i, a in enumerate(p["labels"])]
+    elif k == "shift":
+        cols = ["", *p["names"]]
+        rows = [[a, p["before"][i], p["after"][i]] for i, a in enumerate(p["labels"])]
+        note = p.get("ylab", "")
+    elif k == "ranges":
+        cols = ["", "group", "middle", "low", "high"]
+        rows = [[a, s["group"], s["mid"][i], s["lo"][i], s["hi"][i]] for i, a in enumerate(p["labels"]) for s in p["series"] if s["mid"][i] is not None]
+        note = p.get("ylab", "")
+    elif k == "heat":
+        cols, rows = ["", *map(str, p["cols"])], [[a, *p["values"][i]] for i, a in enumerate(p["rows"])]
+    elif k == "dots":
+        cols = ["", *(["group"] if grp else []), p.get("xlab") or "x", p.get("ylab") or "y"]
+        rows = [[a, *([grp[i]] if grp else []), p["x"][i], p["y"][i]] for i, a in enumerate(p["labels"])]
+    elif k == "lines":
+        if all(s["x"] == p["series"][0]["x"] for s in p["series"]):
+            cols = [p.get("xlab") or "x", *(s["name"] for s in p["series"])]
+            rows = [[x, *(s["y"][i] for s in p["series"])] for i, x in enumerate(p["series"][0]["x"])]
+            note = p.get("ylab", "")
+        else:
+            cols, rows = ["", p.get("xlab") or "x", p.get("ylab") or "y"], [[s["name"], x, y] for s in p["series"] for x, y in zip(s["x"], s["y"])]
+    elif k == "hist":
+        w = (p["hi"] - p["lo"]) / len(p["counts"])
+        cols = [f"{p.get('xlab') or 'value'}: from", "to", "how many"]
+        rows = [[p["lo"] + i * w, p["lo"] + (i + 1) * w, c] for i, c in enumerate(p["counts"]) if c]
+        note = f"{p['n']:,} values in all" + (f"; observed: {p['observed']:.4g}" if p.get("observed") is not None else "")
+    elif k == "panel":
+        def named(ticks):
+            """Positions that stand for words (such as Control and Drought): show the word, not the position."""
+            t = [a for a in ticks or [] if a[1].strip()]
+            if not t or all(re.fullmatch(r"[-\u2212]?[\d.,]+(e-?\d+)?", a[1].strip()) for a in t):
+                return lambda v: v
+            return lambda v: v if v is None else " ".join(min(t, key=lambda a: abs(a[0] - v))[1].split())
+        nx, ny = named(p.get("xticks")), named(p.get("yticks"))
+        use = sorted((la for la in p["layers"] if la["kind"] != "text"), key=lambda la: len(la["x"]))      # small, named layers first
+        two, rows = any("x2" in la or "lo" in la for la in use), []
+        for la in use:
+            lab = la.get("labels")
+            for i, x in enumerate(la["x"]):
+                a = lab[i] if isinstance(lab, list) else lab or la.get("name") or ""
+                y, x2, y2 = (la["lo"][i], None, la["hi"][i]) if la["kind"] == "band" else (la["y"][i], *((la["x2"][i], la["y2"][i]) if "x2" in la else (None, None)))
+                rows.append([a, la.get("group") or "", nx(x), ny(y), *([nx(x2), ny(y2)] if two else [])])
+        xn, yn = p.get("xlab") or "across", p.get("ylab") or "up"
+        cols = ["", "group", xn, yn, *(["to (across)", "to (up)"] if two else [])]
+        rows = [r[:4] + ["" if b is None or b == a else b for a, b in zip(r[2:4], r[4:])] for r in rows]
+    else:
+        return None
+    for c in range(len(cols) - 1, -1, -1):                   # a column without any entry says nothing
+        if rows and len(cols) > 1 and all(r[c] in ("", None) for r in rows):
+            cols, rows = cols[:c] + cols[c + 1:], [r[:c] + r[c + 1:] for r in rows]
+    return _table((cols, rows), "The numbers in the plot", note) if rows else None
+
+
 # ------------------------------------------------------------------------------------------------ formulas
 SYMBOLS = {"ge": "\u2265", "le": "\u2264", "ne": "\u2260", "times": "\u00d7", "cdot": "\u00b7", "in": "\u2208", "rho": "\u03c1", "sigma": "\u03c3",
            "mu": "\u03bc", "alpha": "\u03b1", "beta": "\u03b2", "Delta": "\u0394", "lambda": "\u03bb", "to": "\u2192", "pm": "\u00b1", "approx": "\u2248",
@@ -580,6 +639,9 @@ def build(item, root=None):
     runs = records(root, p, item)
     if not runs:
         raise ViewerError(f"nothing recorded for {item}; run the analysis with --view {item}")
+    for s in (s for r in runs for s in r["steps"]):
+        if not s["table"] and s["picture"]:
+            s["table"] = picture_table(s["picture"])
     story = story_of(item, root, p)
     chapter = story["chapter"] if story else ""
     data = dict(project=dict(name=p["name"], groups=p["groups"], marks=p.get("marks", {})), chapter=chapter, item=item, runs=runs, story=story)
