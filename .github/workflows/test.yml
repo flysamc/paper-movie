@@ -5,13 +5,11 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.13"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - run: pip install -r requirements.txt
-      - run: python tests/test_movie.py
+      - run: pipx install uv
+      - run: uv run --no-project --python ${{ matrix.python }} --with-requirements requirements.txt python tests/test_movie.py
