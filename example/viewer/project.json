@@ -1,0 +1,14 @@
+{
+  "name": "Beans in the light",
+  "question": "Do bean plants grow better in high light? (An invented experiment.)",
+  "output": "movie",
+  "groups": {"low light": "#4C6A92", "high light": "#E08A00", "gain": "#2F7D5B"},
+  "chapters": [
+    {"name": "Fig 1", "title": "Light makes beans taller", "question": "How much taller, and could it be chance?", "message": "", "image": "viewer/panels/Fig1.png", "items": [
+      {"item": "growth-curve", "panel": "a", "title": "Growth over four weeks", "box": [0, 0, 0.5, 1]},
+      {"item": "final-height", "panel": "b", "title": "Height at the end", "box": [0.5, 0, 1, 1]}]},
+    {"name": "Fig 2", "title": "Leaves and varieties", "question": "What else changes with light?", "message": "", "image": "viewer/panels/Fig2.png", "items": [
+      {"item": "chlorophyll-height", "panel": "a", "title": "Chlorophyll and height", "box": [0, 0, 0.5, 1]},
+      {"item": "variety-gain", "panel": "b", "title": "Gain in high light", "box": [0.5, 0, 1, 1]}]}
+  ]
+}

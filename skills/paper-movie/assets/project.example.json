@@ -1,0 +1,22 @@
+{
+  "name": "Short title of the paper",
+  "question": "The research question in one sentence?",
+  "output": "movie",
+  "groups": {
+    "control": "#8A94A3",
+    "treatment": "#D55E00"
+  },
+  "marks": {
+    "control": {"open": true}
+  },
+  "chapters": [
+    {"name": "Fig 1", "title": "What this figure is about", "question": "The question this figure answers?", "message": "", "image": "viewer/panels/Fig1.png",
+     "items": [{"item": "first-item-id", "panel": "a", "title": "Panel title", "box": [0, 0, 0.5, 1]}, "second-item-id"]}
+  ],
+  "caution": [
+    {"match": "words or a pattern", "text": "Do not quote yet: the reason, and where it is discussed."}
+  ],
+  "forbidden": [
+    {"match": "pattern that must never appear on a page", "why": "for example a blinded data set"}
+  ]
+}

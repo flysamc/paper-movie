@@ -1,0 +1,8 @@
+item_id,key,value
+growth-curve,"low light, day 28: median height (cm)",28.5
+growth-curve,"high light, day 28: median height (cm)",41.1
+final-height,"difference of medians, high minus low light (cm)",12.6
+final-height,"P, permutation within blocks",0.0001
+chlorophyll-height,rank correlation of height and chlorophyll,0.81
+variety-gain,variety A: gain in high light (%),40.0
+variety-gain,variety B: gain in high light (%),38.0
