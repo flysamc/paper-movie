@@ -206,7 +206,7 @@ def panel(layers, xlab="", ylab="", xlim=None, ylim=None, xticks=None, yticks=No
           legend=None, zero=None, yaxis=True):
     """A published panel redrawn from its parts, in data coordinates. layers = [dict(kind, group, ...), ...], drawn in order:
       line  x, y            a line; name, width, dash, alpha
-      dots  x, y            points; labels (shown when clicked), size (radius in pixels, one or one per point), open, square, diamond, alpha
+      dots  x, y            points; labels (shown when clicked), size (radius in pixels, one or one per point), open, square, diamond, triangle, alpha
       seg   x, y, x2, y2    straight strokes: medians, error bars, spectra; labels, width, dash
       rect  x, y, x2, y2    bars and boxes; labels, open
       band  x, lo, hi       a shaded range; alpha
@@ -258,6 +258,8 @@ def mathml(tex, block=True):
     """A small part of LaTeX to MathML, which browsers draw without any library: letters, numbers, _ ^ {}, \\frac, \\sqrt,
     \\text{words}, \\op{median}, \\sum and the names in SYMBOLS. Anything else is refused, so that no formula is half drawn."""
     tok = re.findall(r"\\[A-Za-z]+|\\[;, ]|\d+(?:\.\d+)?|\s+|.", tex)
+    if any(ord(c) < 32 for c in tex):
+        raise ViewerError(f"formula {tex!r}: a backslash was lost; write r\"\\\\text{{...}}\" or double the backslash")
     pos = 0
 
     def words():
